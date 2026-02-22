@@ -133,6 +133,11 @@ end
 -- Setup
 -- =================================
 
+local sc = ReplicatedStorage:FindFirstChild("sc")
+if sc then
+	sc:Destroy()
+end
+
 local Mobs = {}
 local MobAdded = Instance.new("BindableEvent")
 
@@ -155,7 +160,6 @@ end
 
 local Combat = Window:Tab("Combat")
 local Movement = Window:Tab("Movement")
-local Game = Window:Tab("Game")
 
 -- Combat
 local KillAura = Combat:Section("KillAura")
@@ -235,54 +239,6 @@ KillAura:Toggle("Enabled", function(Toggled)
 	end
 end)
 
-local GodMode = Combat:Section("GodMode")
-
-GodMode:Toggle("Enabled", function(Toggled)
-	if Toggled then
-		local function HandleMob(Mob)
-			task.spawn(function()
-				local Root = Mob:WaitForChild("HumanoidRootPart", 0.2)
-				if not Root then return end
-
-				local Sword = WaitForChildOfClass(Mob, "Tool", 0.2)
-				if not Sword then return end
-
-				local Handle = Sword:FindFirstChild("Handle")
-				if not Handle then return end
-
-				Handle.CanTouch = false
-				Root.CanTouch = false
-			end)
-		end
-		
-		for _, Mob in Mobs do
-			HandleMob(Mob)
-		end
-
-		Thread:Maid("MobAdd", MobAdded.Event:Connect(HandleMob))
-	else
-		Thread:Unmaid("MobAdd")
-
-		local function HandleMob(Mob)
-			local Root = Mob:WaitForChild("HumanoidRootPart", 0.2)
-			if not Root then return end
-
-			local Sword = WaitForChildOfClass(Mob, "Tool", 0.2)
-			if not Sword then return end
-
-			local Handle = Sword:FindFirstChild("Handle")
-			if not Handle then return end
-
-			Handle.CanTouch = true
-			Root.CanTouch = true
-		end
-		
-		for _, Mob in Mobs do
-			HandleMob(Mob)
-		end
-	end
-end)
-
 -- Movement
 
 local Speed = Movement:Section("Speed")
@@ -347,32 +303,4 @@ Speed:Toggle("Enabled", function(Toggled)
 			BV:Destroy()
 		end
 	end
-end)
-
--- Game
-
-local Dummies = Game:Section("Dummies")
-
-local ApplyText = "1"
-Dummies:TextBox("Dummy Text (No Filter)", function(New)
-	ApplyText = New
-end)
-
-local DummyEvent = ReplicatedStorage.DummyEvent
-Dummies:Button("Apply To Dummy 1", function()
-	DummyEvent:FireServer(ApplyText, workspace["Mobs "].Dummies["guy"].Humanoid)
-end)
-
-Dummies:Button("Apply To Dummy 2", function()
-	DummyEvent:FireServer(ApplyText, workspace["Mobs "].Dummies["guy1"].Humanoid)
-end)
-
-Dummies:Button("Apply To Dummy 3", function()
-	DummyEvent:FireServer(ApplyText, workspace["Mobs "].Dummies["guy2"].Humanoid)
-end)
-
-Dummies:Button("Apply To All", function()
-	DummyEvent:FireServer(ApplyText, workspace["Mobs "].Dummies["guy"].Humanoid)
-	DummyEvent:FireServer(ApplyText, workspace["Mobs "].Dummies["guy1"].Humanoid)
-	DummyEvent:FireServer(ApplyText, workspace["Mobs "].Dummies["guy2"].Humanoid)
 end)
